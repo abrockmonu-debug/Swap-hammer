@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>2048</title>
+    <style>
+        body {
+            background-color: #faf8ef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Clear Sans', 'Helvetica Neue', Arial, sans-serif;
+            flex-direction: column;
+        }
+
+        #game-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #score-container {
+            font-size: 2em;
+            font-weight: bold;
+            color: #776e65;
+            background-color: #bbada0;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+
+        #score-display {
+            font-size: 1.5em;
+            color: #eee4da;
+        }
+
+        #game-grid {
+            background-color: #bbada0;
+            border-radius: 6px;
+            padding: 5px;
+            position: relative;
+        }
+
+        .grid-cell {
+            width: 70px;
+            height: 70px;
+            background-color: rgba(238, 228, 218, 0.35);
+            margin: 5px;
+            border-radius: 3px;
+            float: left;
+        }
+
+        .tile {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 3px;
+            transition: transform 0.1s ease-in-out;
+            color: #776e65;
+            background-color: #eee4da;
+            font-size: 25px;
+        }
+
+        .tile-2 { background-color: #eee4da; color: #776e65; }
+        .tile-4 { background-color: #ede0c8; color: #776e65; }
+        .tile-8 { background-color: #f2b179; color: #f9f6f2; }
+        .tile-16 { background-color: #f59563; color: #f9f6f2; }
+        .tile-32 { background-color: #f67c5f; color: #f9f6f2; }
+        .tile-64 { background-color: #f65e3b; color: #f9f6f2; }
+        .tile-128 { background-color: #edcf72; color: #f9f6f2; font-size: 22px; }
+        .tile-256 { background-color: #edcc61; color: #f9f6f2; font-size: 22px; }
+        .tile-512 { background-color: #edc850; color: #f9f6f2; font-size: 22px; }
+        .tile-1024 { background-color: #edc53f; color: #f9f6f2; font-size: 18px; }
+        .tile-2048 { background-color: #edc22e; color: #f9f6f2; font-size: 18px; }
+
+        .tile-super { background-color: #3c3a32; color: #f9f6f2; }
+    </style>
+</head>
+<body>
+
+    <div id="game-info">
+        <h1>2048</h1>
+        <div id="score-container">
+            Score: <span id="score-display">0</span>
+        </div>
+    </div>
+    <div id="game-grid"></div>
+
+    <script>
+        const GRID_SIZE = 4;
+        const CELL_SIZE = 80; // 70px tile + 5px margin on each side
+        const SCORE_INCREMENT = 0;
+
+        let grid = [];
+        let score = 0;
+        let isMoving = false;
+        let lastMove = 0;
+        let tiles = [];
+
+        const gameGridEl = document.getElementById('game-grid');
+        const scoreDisplayEl = document.getElementById('score-display');
+
+        function setupGame() {
+            grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+            score = 0;
+            updateScore();
+            gameGridEl.innerHTML = '';
+            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                gameGridEl.appendChild(cell);
+            }
+            addNewTile();
+            addNewTile();
+            updateGridDisplay();
+        }
+
+        function updateScore() {
+            scoreDisplayEl.textContent = score;
+        }
+
+        function getTilePosition(row, col) {
+            return {
+                x: col * CELL_SIZE
